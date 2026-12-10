@@ -1,0 +1,64 @@
+name: "0tx drip · Solana Devnet Faucet"
+description: "Fund a Solana devnet wallet (or auto-generate a fresh funded devnet keypair) in GitHub Actions via 0tx.io/drip with no accounts, API keys, or captchas."
+branding:
+  icon: "droplet"
+  color: "blue"
+
+inputs:
+  address:
+    description: "Existing Solana devnet wallet address to fund. Leave blank to auto-generate a fresh ephemeral Solana keypair JSON file and fund it."
+    required: false
+    default: ""
+  keypair-path:
+    description: "Where to write the auto-generated 64-byte Solana CLI keypair JSON file when `address` is omitted. Defaults to $RUNNER_TEMP/0tx-devnet-keypair.json."
+    required: false
+    default: ""
+  export-solana-keypair:
+    description: "When generating a keypair, export SOLANA_KEYPAIR to GITHUB_ENV for downstream steps."
+    required: false
+    default: "true"
+  fail-on-limit:
+    description: "Fail the step on 429/503 faucet cap responses. Set false to warn and continue with status=rate_limited."
+    required: false
+    default: "true"
+  api-url:
+    description: "0tx API base URL."
+    required: false
+    default: "https://0tx.io"
+
+outputs:
+  address:
+    description: "Funded Solana devnet wallet address."
+    value: ${{ steps.drip.outputs.address }}
+  keypair-path:
+    description: "Path to the generated Solana keypair JSON file (empty when `address` was supplied)."
+    value: ${{ steps.drip.outputs.keypair-path }}
+  sol:
+    description: "Amount of devnet SOL sent (0.1)."
+    value: ${{ steps.drip.outputs.sol }}
+  tx:
+    description: "Devnet transaction signature."
+    value: ${{ steps.drip.outputs.tx }}
+  explorer-url:
+    description: "Solana Explorer URL for the devnet funding transaction."
+    value: ${{ steps.drip.outputs.explorer-url }}
+  next-available-at:
+    description: "ISO-8601 timestamp when the next drip is available for this wallet."
+    value: ${{ steps.drip.outputs.next-available-at }}
+  status:
+    description: "Outcome: 'dripped' or 'rate_limited'."
+    value: ${{ steps.drip.outputs.status }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Fund Solana devnet wallet via 0tx.io/drip
+      id: drip
+      shell: bash
+      env:
+        ADDRESS: ${{ inputs.address }}
+        KEYPAIR_PATH: ${{ inputs.keypair-path }}
+        EXPORT_SOLANA_KEYPAIR: ${{ inputs.export-solana-keypair }}
+        FAIL_ON_LIMIT: ${{ inputs.fail-on-limit }}
+        API_URL: ${{ inputs.api-url }}
+      run: node "${{ github.action_path }}/index.mjs"

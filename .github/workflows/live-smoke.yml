@@ -1,0 +1,21 @@
+name: live smoke
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - id: fund
+        uses: ./
+      - name: Verify generated keypair and outputs
+        run: |
+          test -n "${{ steps.fund.outputs.address }}"
+          test -n "${{ steps.fund.outputs.tx }}"
+          test -f "$SOLANA_KEYPAIR"
+          echo "Funded ${{ steps.fund.outputs.address }} via ${{ steps.fund.outputs.explorer-url }}"
