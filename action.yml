@@ -1,5 +1,6 @@
-name: "0tx drip · Solana Devnet Faucet"
-description: "Fund a Solana devnet wallet (or auto-generate a fresh funded devnet keypair) in GitHub Actions via 0tx.io/drip with no accounts, API keys, or captchas."
+name: "Solana Devnet Faucet"
+author: "0tx"
+description: "Fund a Solana devnet wallet or generate a fresh funded CI keypair via 0tx.io/drip. No accounts, API keys, or captchas."
 branding:
   icon: "droplet"
   color: "blue"
